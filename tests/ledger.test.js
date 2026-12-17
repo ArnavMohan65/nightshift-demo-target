@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { generateSessionNonce, hashReceiptId } from "../src/crypto.js";
+import { calculatePlatformFeeCents, summarizeTransactions } from "../src/ledger.js";
+import { buildAccountLookupQuery } from "../src/query-builder.js";
+import { countReportLines } from "../src/shell-export.js";
+import { isValidCustomerEmail, mergeTransactionMetadata } from "../src/validators.js";
+
+test("hashReceiptId returns deterministic hex digest", () => {
+  const digestA = hashReceiptId("rcpt_1001");
+  const digestB = hashReceiptId("rcpt_1001");
+  assert.equal(digestA, digestB);
+  assert.match(digestA, /^[a-f0-9]+$/);
+});
+
+test("generateSessionNonce generates requested length hex string", () => {
+  const nonce = generateSessionNonce(24);
+  assert.equal(nonce.length, 24);
+  assert.match(nonce, /^[a-f0-9]+$/);
+});
+
+test("buildAccountLookupQuery builds lookup query structure", () => {
+  const result = buildAccountLookupQuery("acc_42", "active");
+  assert.equal(typeof result.sql, "string");
+  assert.ok(Array.isArray(result.params));
+});
+
+test("countReportLines counts lines in a file", () => {
+  const tmpFile = path.join(os.tmpdir(), `ledger-lines-${Date.now()}.txt`);
+  fs.writeFileSync(tmpFile, "a\nb\nc\n", "utf8");
+  try {
+    assert.equal(countReportLines(tmpFile), 3);
+  } finally {
+    fs.rmSync(tmpFile, { force: true });
+  }
+});
+
+test("isValidCustomerEmail validates basic emails", () => {
+  assert.equal(isValidCustomerEmail("dev@example.com"), true);
+  assert.equal(isValidCustomerEmail("not-an-email"), false);
+});
+
+test("mergeTransactionMetadata merges nested fields", () => {
+  const merged = mergeTransactionMetadata({ a: 1 }, { b: { c: 2 } });
+  assert.deepEqual(merged, { a: 1, b: { c: 2 } });
+});
+
+test("ledger calculations handle settled and refunded transactions", () => {
+  assert.equal(calculatePlatformFeeCents(10000, "standard"), 290);
+  const summary = summarizeTransactions([
+    { status: "settled", amountCents: 5000 },
+    { status: "refunded", amountCents: 1200 }
+  ]);
+  assert.deepEqual(summary, { totalCents: 3800, refundedCount: 1 });
+});

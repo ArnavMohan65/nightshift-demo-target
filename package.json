@@ -1,0 +1,10 @@
+{
+  "name": "ledgerpay-core",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Realistic target service with SonarQube security & reliability backlog for SonarShift overnight remediation.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
