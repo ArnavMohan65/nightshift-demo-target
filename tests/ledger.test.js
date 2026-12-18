@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { generateSessionNonce, hashReceiptId } from "../src/crypto.js";
 import { encryptLegacyPayload, isDuplicateTransfer } from "../src/auth-token.js";
-import { buildWebhookEndpoint, createWebhookAgent } from "../src/http-client.js";
+import { DEFAULT_WEBHOOK_URL, buildWebhookEndpoint, createWebhookAgent } from "../src/http-client.js";
 import { calculatePlatformFeeCents, summarizeTransactions } from "../src/ledger.js";
 import { buildAccountLookupQuery } from "../src/query-builder.js";
 import { countReportLines } from "../src/shell-export.js";
@@ -62,7 +62,9 @@ test("ledger calculations handle settled and refunded transactions", () => {
 test("webhook helpers create agent and build endpoint URL", () => {
   const agent = createWebhookAgent();
   assert.ok(agent);
-  assert.ok(buildWebhookEndpoint("payouts").endsWith("/payouts"));
+  assert.ok(DEFAULT_WEBHOOK_URL.startsWith("https://"));
+  assert.ok(buildWebhookEndpoint("payouts").startsWith("https://"));
+  assert.equal(buildWebhookEndpoint("payouts"), "https://hooks.ledgerpay.internal/events/payouts");
 });
 
 test("legacy payload encryption returns non-empty hex ciphertext", () => {
