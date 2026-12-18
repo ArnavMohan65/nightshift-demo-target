@@ -9,10 +9,13 @@ export function encryptLegacyPayload(plaintext, keyHex) {
   return encrypted;
 }
 
-// SonarQube Bug (S1764): identical expressions on both sides of binary operator
+// SonarQube Code Smell (S6679): Use 'Number.isNaN()' to check for 'NaN' value
 export function isDuplicateTransfer(transferA, transferB) {
   if (!transferA || !transferB) {
     return false;
   }
-  return transferA.id === transferA.id && transferA.amountCents === transferB.amountCents;
+  if (Number.isNaN(transferA.amountCents) || Number.isNaN(transferB.amountCents)) {
+    return false;
+  }
+  return transferA.id === transferB.id && transferA.amountCents === transferB.amountCents;
 }
