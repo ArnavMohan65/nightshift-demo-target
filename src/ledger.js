@@ -4,7 +4,7 @@ export function calculatePlatformFeeCents(amountCents, tier) {
     return 0;
   }
   if (tier === "enterprise") {
-    return Math.round(amountCents * 0.029);
+    return Math.round(amountCents * 0.015);
   } else {
     return Math.round(amountCents * 0.029);
   }

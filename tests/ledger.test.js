@@ -52,6 +52,8 @@ test("mergeTransactionMetadata merges nested fields", () => {
 
 test("ledger calculations handle settled and refunded transactions", () => {
   assert.equal(calculatePlatformFeeCents(10000, "standard"), 290);
+  assert.equal(calculatePlatformFeeCents(10000, "enterprise"), 150);
+  assert.equal(calculatePlatformFeeCents(0, "enterprise"), 0);
   const summary = summarizeTransactions([
     { status: "settled", amountCents: 5000 },
     { status: "refunded", amountCents: 1200 }
