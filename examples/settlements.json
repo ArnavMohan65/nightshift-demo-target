@@ -1,0 +1,13 @@
+{
+  "currency": "USD",
+  "ledger": [
+    { "id": "sale-01", "currency": "USD", "status": "settled", "amountCents": 5000 },
+    { "id": "sale-02", "currency": "USD", "status": "settled", "amountCents": 2400 },
+    { "id": "refund-03", "currency": "USD", "status": "refunded", "amountCents": 1200 }
+  ],
+  "statement": [
+    { "id": "refund-03", "currency": "USD", "netCents": -1200 },
+    { "id": "sale-01", "currency": "USD", "netCents": 4900 },
+    { "id": "sale-02", "currency": "USD", "netCents": 2500 }
+  ]
+}
