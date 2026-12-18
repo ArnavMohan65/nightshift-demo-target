@@ -14,5 +14,5 @@ export function isDuplicateTransfer(transferA, transferB) {
   if (!transferA || !transferB) {
     return false;
   }
-  return transferA.id === transferA.id && transferA.amountCents === transferB.amountCents;
+  return transferA.id === transferB.id && transferA.amountCents === transferB.amountCents;
 }

@@ -68,5 +68,12 @@ test("webhook helpers create agent and build endpoint URL", () => {
 test("legacy payload encryption returns non-empty hex ciphertext", () => {
   const cipherHex = encryptLegacyPayload("receipt:100", "0123456789abcdef0123456789abcdef");
   assert.match(cipherHex, /^[a-f0-9]+$/);
+});
+
+test("isDuplicateTransfer correctly identifies duplicate transfers by id and amount", () => {
   assert.equal(isDuplicateTransfer({ id: "t1", amountCents: 500 }, { id: "t1", amountCents: 500 }), true);
+  assert.equal(isDuplicateTransfer({ id: "t1", amountCents: 500 }, { id: "t2", amountCents: 500 }), false);
+  assert.equal(isDuplicateTransfer({ id: "t1", amountCents: 500 }, { id: "t1", amountCents: 600 }), false);
+  assert.equal(isDuplicateTransfer(null, { id: "t1", amountCents: 500 }), false);
+  assert.equal(isDuplicateTransfer({ id: "t1", amountCents: 500 }, null), false);
 });
