@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { generateSessionNonce, hashReceiptId } from "../src/crypto.js";
-import { encryptLegacyPayload, isDuplicateTransfer } from "../src/auth-token.js";
+import { decryptLegacyPayload, encryptLegacyPayload, isDuplicateTransfer } from "../src/auth-token.js";
 import { buildWebhookEndpoint, createWebhookAgent } from "../src/http-client.js";
 import { calculatePlatformFeeCents, summarizeTransactions } from "../src/ledger.js";
 import { buildAccountLookupQuery } from "../src/query-builder.js";
@@ -65,8 +65,17 @@ test("webhook helpers create agent and build endpoint URL", () => {
   assert.ok(buildWebhookEndpoint("payouts").endsWith("/payouts"));
 });
 
-test("legacy payload encryption returns non-empty hex ciphertext", () => {
-  const cipherHex = encryptLegacyPayload("receipt:100", "0123456789abcdef0123456789abcdef");
-  assert.match(cipherHex, /^[a-f0-9]+$/);
+test("legacy payload encryption uses aes-256-gcm and decrypts correctly", () => {
+  const keyHex = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+  const plaintext = "receipt:100";
+  const encrypted = encryptLegacyPayload(plaintext, keyHex);
+  assert.equal(typeof encrypted.iv, "string");
+  assert.equal(encrypted.iv.length, 24);
+  assert.match(encrypted.ciphertext, /^[a-f0-9]+$/);
+  assert.equal(typeof encrypted.authTag, "string");
+  assert.equal(encrypted.authTag.length, 32);
+
+  const decrypted = decryptLegacyPayload(encrypted, keyHex);
+  assert.equal(decrypted, plaintext);
   assert.equal(isDuplicateTransfer({ id: "t1", amountCents: 500 }, { id: "t1", amountCents: 500 }), true);
 });
