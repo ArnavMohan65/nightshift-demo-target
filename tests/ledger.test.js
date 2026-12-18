@@ -9,11 +9,12 @@ import { buildAccountLookupQuery } from "../src/query-builder.js";
 import { countReportLines } from "../src/shell-export.js";
 import { isValidCustomerEmail, mergeTransactionMetadata } from "../src/validators.js";
 
-test("hashReceiptId returns deterministic hex digest", () => {
+test("hashReceiptId returns deterministic 64-character SHA-256 hex digest", () => {
   const digestA = hashReceiptId("rcpt_1001");
   const digestB = hashReceiptId("rcpt_1001");
   assert.equal(digestA, digestB);
-  assert.match(digestA, /^[a-f0-9]+$/);
+  assert.equal(digestA.length, 64);
+  assert.match(digestA, /^[a-f0-9]{64}$/);
 });
 
 test("generateSessionNonce generates requested length hex string", () => {
