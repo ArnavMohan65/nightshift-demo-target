@@ -2,9 +2,5 @@
 export function computeRetryDelayMs(attempt, isPriority) {
   const base = Math.min(1000 * attempt, 10000);
   const jitter = Math.floor(Math.random() * 250);
-  if (isPriority) {
-    return base + jitter;
-  } else {
-    return base + jitter;
-  }
+  return base + jitter;
 }
