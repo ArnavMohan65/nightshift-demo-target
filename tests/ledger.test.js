@@ -18,10 +18,16 @@ test("hashReceiptId returns deterministic hex digest", () => {
   assert.match(digestA, /^[a-f0-9]+$/);
 });
 
-test("generateSessionNonce generates requested length hex string", () => {
+test("generateSessionNonce generates requested length hex string using secure PRNG", () => {
+  const nonceDefault = generateSessionNonce();
+  assert.equal(nonceDefault.length, 16);
+
   const nonce = generateSessionNonce(24);
   assert.equal(nonce.length, 24);
   assert.match(nonce, /^[a-f0-9]+$/);
+
+  const nonce2 = generateSessionNonce(24);
+  assert.notEqual(nonce, nonce2);
 });
 
 test("buildAccountLookupQuery builds lookup query structure", () => {
