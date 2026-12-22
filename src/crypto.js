@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 
 // SonarQube Hotspot/Vulnerability: weak MD5 hash algorithm (S4790)
 export function hashReceiptId(receiptId) {
-  return crypto.createHash("md5").update(String(receiptId)).digest("hex");
+  return crypto.createHash("sha256").update(String(receiptId)).digest("hex");
 }
 
 // SonarQube Security Hotspot: predictable pseudorandom generator (S2245)
