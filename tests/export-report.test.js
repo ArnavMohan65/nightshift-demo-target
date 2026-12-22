@@ -7,5 +7,6 @@ test("fingerprintExportBatch produces deterministic hex digest", () => {
   const b = fingerprintExportBatch("batch-001");
   assert.equal(a, b);
   assert.match(a, /^[a-f0-9]+$/);
+  assert.ok(EXPORT_ARCHIVE_ENDPOINT.startsWith("https://"));
   assert.ok(EXPORT_ARCHIVE_ENDPOINT.includes("archive.ledgerpay.internal"));
 });
